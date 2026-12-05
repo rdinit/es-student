@@ -181,6 +181,11 @@ static void cmd_get_voltage(const command_t* command) {
   printf("voltage: %.3f V\n", voltage);
 }
 
+static void cmd_get_temp(const command_t* command) {
+  float temp = platform_temp_read();
+  printf("temp: %.1f C\n", temp);
+}
+
 const api_command_t api_commands[] = {
     {"help", "list of commands", cmd_help},
     {"info", "device passport", cmd_info},
@@ -196,6 +201,7 @@ const api_command_t api_commands[] = {
     {"profiling", "stopwatch results", cmd_profiling},
     {"profiling_reset", "reset stopwatch results", cmd_profiling_reset},
     {"get_voltage", "voltage on GP26, ADC input 0", cmd_get_voltage},
+    {"get_temp", "chip temperature, degrees Celsius", cmd_get_temp},
 };
 
 const uint32_t api_command_count =
