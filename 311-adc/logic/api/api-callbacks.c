@@ -193,24 +193,28 @@ static void cmd_tm_start(const command_t* command) {
   // tm_start [<period_ms>]
   // аргументов больше одного или аргумент не число — error: usage
   if (command->argc > 1) {
-    printf("error: usage tm_start\n");
+    printf("error: usage tm_start [<period_ms>]\n");
     return;
   }
   if (command->argc == 0) {
     if (!telemetry_task_start(TELEMETRY_DEFAULT_PERIOD_MS)) {
-      printf("error: period_ms must be greater than 10\n");
+      printf("error: period_ms must be at least 10\n");
       return;
+    } else {
+      printf("telemetry: started, period %u ms\n", (unsigned)TELEMETRY_DEFAULT_PERIOD_MS);
     }
     return;
   }
   uint32_t period_ms;
   if (!parse_u32(command->argv[0], &period_ms)) {
-    printf("error: usage tm_start\n");
+    printf("error: usage tm_start [<period_ms>]\n");
     return;
   }
   if (!telemetry_task_start(period_ms)) {
-    printf("error: period_ms must be greater than 10\n");
+    printf("error: period_ms must be at least 10\n");
     return;
+  } else {
+    printf("telemetry: started, period %u ms\n", (unsigned)period_ms);
   }
 }
 
@@ -221,6 +225,7 @@ static void cmd_tm_stop(const command_t* command) {
     return;
   }
   telemetry_task_stop();
+  printf("telemetry: stopped\n");
 }
 
 const api_command_t api_commands[] = {
