@@ -7,6 +7,7 @@
 #include "logic/pi-task/pi-task.h"
 #include "platform/platform.h"
 #include "profiling/profiling.h"
+#include "telemetry-task/telemetry-task.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
 
 typedef enum {
@@ -22,6 +23,7 @@ int main() {
   // настраиваем пин светодиода на выход
   platform_init();
   led_task_init();
+  telemetry_task_init(api_print_telemetry);
   button_task_init(led_task_next_state);
   stdio_text_protocol_init();
   LOG_INF("%s %s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
@@ -46,6 +48,8 @@ int main() {
     profiling_start(STOPWATCH_PI);
     pi_task_handle();
     profiling_stop(STOPWATCH_PI);
+
+    telemetry_task_handle();
 
     profiling_start(STOPWATCH_COMMAND);
     const command_t* command = stdio_text_protocol_handle();

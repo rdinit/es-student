@@ -16,6 +16,9 @@
 #include "profiling/profiling.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
 #include "systime/systime.h"
+#include "telemetry-task/telemetry-task.h"
+
+#define TELEMETRY_DEFAULT_PERIOD_MS 100
 
 // Число без знака из десятичной записи. false — в записи не только цифры
 // или число не помещается в uint32_t.
@@ -186,6 +189,40 @@ static void cmd_get_temp(const command_t* command) {
   printf("temp: %.1f C\n", temp);
 }
 
+static void cmd_tm_start(const command_t* command) {
+  // tm_start [<period_ms>]
+  // аргументов больше одного или аргумент не число — error: usage
+  if (command->argc > 1) {
+    printf("error: usage tm_start\n");
+    return;
+  }
+  if (command->argc == 0) {
+    if (!telemetry_task_start(TELEMETRY_DEFAULT_PERIOD_MS)) {
+      printf("error: period_ms must be greater than 10\n");
+      return;
+    }
+    return;
+  }
+  uint32_t period_ms;
+  if (!parse_u32(command->argv[0], &period_ms)) {
+    printf("error: usage tm_start\n");
+    return;
+  }
+  if (!telemetry_task_start(period_ms)) {
+    printf("error: period_ms must be greater than 10\n");
+    return;
+  }
+}
+
+static void cmd_tm_stop(const command_t* command) {
+  // аргументов больше одного или аргумент не число — error: usage
+  if (command->argc != 0) {
+    printf("error: usage tm_stop\n");
+    return;
+  }
+  telemetry_task_stop();
+}
+
 const api_command_t api_commands[] = {
     {"help", "list of commands", cmd_help},
     {"info", "device passport", cmd_info},
@@ -202,6 +239,8 @@ const api_command_t api_commands[] = {
     {"profiling_reset", "reset stopwatch results", cmd_profiling_reset},
     {"get_voltage", "voltage on GP26, ADC input 0", cmd_get_voltage},
     {"get_temp", "chip temperature, degrees Celsius", cmd_get_temp},
+    {"tm_start", "start telemetry: tm_start [<period_ms>]", cmd_tm_start},
+    {"tm_stop", "stop telemetry: tm_stop", cmd_tm_stop},
 };
 
 const uint32_t api_command_count =
